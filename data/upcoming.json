@@ -1,5 +1,5 @@
 {
- "_설명": "패치 예정·공식 미등재 장비. 공식 가이드에 아직 없어 손으로 적는 파일입니다. src/build_upcoming.py 가 읽어서 data 에 합치고, src/build_mhnquest.py 가 mhn.quest 수치로 채웁니다. 공식 가이드에 올라오면 여기서 지우면 됩니다. (2026-09-17: 브라키디오스·이소네미쿠니 아종 공식 등재로 삭제 / 2026-09-23: 가디언 방어구 추가 — 나우칼·mhn.quest 에만 있음) / 2026-10-23: 헬러윈 2026 방어구(머리·허리·다리) 추가 — 다음 주 이벤트, 나우칼에만 있음 (mhn.quest 는 다리만) / 2026-10-28: 10.27 서버 업데이트 유출 정보로 카니발 2026 · 아마츠마가츠치 장비 추가 / 2026-10-30: mhn.quest 에 두 세트가 올라와 manual 을 풀고 mhn.quest 수치(등급별)로 채움 / 2026-11-06: 4세트 아이콘 — mhn.quest 몬스터 아이콘을 128px WebP 로 줄여 icon 에 넣음 (공식 아이콘이 생기면 지움) / 2026-11-14: 아마츠마가츠치 공식 등재(황천 세트)로 삭제, 폭풍룡 스킬 3종도 공식 데이터로 / 2026-11-24: 카니발 2026 무기 나우칼 등재로 무기 삭제(방어구만 유지), 불속성 경지 공식 등재로 삭제, 점프 철인은 나우칼 이벤트 스킬(EVENT_JUMPMASTER)로 통일 / 2026-11-24: 가디언 · 카니발 2026 · 할로윈 2026 은 이미 출시됨 → released (예정 표시 없음, 공식 가이드·엑셀에 없어 여기서 관리). 기존 할로윈 세트(머리·허리)는 할로윈 2026 세트로 편입돼 삭제",
+ "_설명": "패치 예정·공식 미등재 장비. 공식 가이드에 아직 없어 손으로 적는 파일입니다. src/build_upcoming.py 가 읽어서 data 에 합치고, src/build_mhnquest.py 가 mhn.quest 수치로 채웁니다. 공식 가이드에 올라오면 여기서 지우면 됩니다. (2026-09-17: 브라키디오스·이소네미쿠니 아종 공식 등재로 삭제 / 2026-09-23: 가디언 방어구 추가 — 나우칼·mhn.quest 에만 있음) / 2026-10-23: 헬러윈 2026 방어구(머리·허리·다리) 추가 — 다음 주 이벤트, 나우칼에만 있음 (mhn.quest 는 다리만) / 2026-10-28: 10.27 서버 업데이트 유출 정보로 카니발 2026 · 아마츠마가츠치 장비 추가 / 2026-10-30: mhn.quest 에 두 세트가 올라와 manual 을 풀고 mhn.quest 수치(등급별)로 채움 / 2026-11-06: 4세트 아이콘 — mhn.quest 몬스터 아이콘을 128px WebP 로 줄여 icon 에 넣음 (공식 아이콘이 생기면 지움) / 2026-11-14: 아마츠마가츠치 공식 등재(황천 세트)로 삭제, 폭풍룡 스킬 3종도 공식 데이터로 / 2026-11-24: 카니발 2026 무기 나우칼 등재로 무기 삭제(방어구만 유지), 불속성 경지 공식 등재로 삭제, 점프 철인은 나우칼 이벤트 스킬(EVENT_JUMPMASTER)로 통일 / 2026-11-24: 가디언 · 카니발 2026 · 할로윈 2026 은 이미 출시됨 → released (예정 표시 없음, 공식 가이드·엑셀에 없어 여기서 관리). 기존 할로윈 세트(머리·허리)는 할로윈 2026 세트로 편입돼 삭제 / 2026-12-03: 다음 패치 공지(공식 커뮤니티)로 타마미츠네 희소종(음양인) · 디노발드 아종(디노이에로) · 다이묘자자미(자자미) 추가 — 스킬은 공지의 8등급 기준(10등급과 같다고 보고 G10 에 넣음), 무기 수치·방어력·슬롯은 미공개",
  "_무기종류키": [
   "대검",
   "한손검",
@@ -22,6 +22,41 @@
    "name": "파괴왕【핼러윈】",
    "max": 1,
    "cat": "BATTLE_ACTION"
+  },
+  {
+   "kind": "PENDING_TARGET_RESOLVE",
+   "name": "표적이 될 각오",
+   "max": 1,
+   "cat": "BATTLE_ACTION",
+   "desc": "몬스터의 표적이 되기 쉬워지는 대신, 저스트 회피 발생 확률이 상승하고 가드 시 대미지와 움찔이 조금 감소한다. 특수 스킬 발동 후에는 표적이 되기 더 쉬워진다."
+  },
+  {
+   "kind": "PENDING_TENGAN",
+   "name": "천안",
+   "max": 5,
+   "cat": "ATTACK_BOOST",
+   "desc": "록온한 부위를 공격할 때, 육질의 단단함에 따라 공격 효율이 상승한다."
+  },
+  {
+   "kind": "PENDING_POWER_PARALYSIS",
+   "name": "힘 모으기【마비】",
+   "max": 5,
+   "cat": "ATTACK_BOOST",
+   "desc": "몬스터를 마비시킬 때마다 공격력과 특수 게이지가 증가한다 (최대 횟수 제한 있음)."
+  },
+  {
+   "kind": "PENDING_STEEL_SHELL",
+   "name": "강갑신",
+   "max": 5,
+   "cat": "DEFENCE_BOOST",
+   "desc": "공격을 받았을 때 특수 게이지를 소비하는 대신, 그 공격에 대한 방어력이 증가한다."
+  },
+  {
+   "kind": "PENDING_GUARD_OFFENSE",
+   "name": "견수공세",
+   "max": 5,
+   "cat": "ATTACK_BOOST",
+   "desc": "가드했을 때 일정 시간 동안 주는 대미지가 증가한다."
   }
  ],
  "monsters": [
@@ -195,6 +230,589 @@
    "mhnquest": "carnival-26",
    "icon": "data:image/webp;base64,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",
    "released": true
+  },
+  {
+   "id": "violetmizutsune",
+   "name": "타마미츠네 희소종",
+   "series": "음양인 세트",
+   "elem": "fire",
+   "sort": 271,
+   "weapons": "ALL",
+   "weaponElem": "fire",
+   "weaponSkills": [
+    [
+     "FIRE_ATTACK_BOOST_SECRET",
+     1
+    ],
+    [
+     "FIRE_ATTACK",
+     2
+    ]
+   ],
+   "weaponNames": {
+    "슬래시액스": "파사의검부 미카도아게하",
+    "차지액스": "파사의의부 오몬시로",
+    "조충곤": "파사의치도 스미나가시",
+    "라이트보우건": "파사의염총 야오노키츠네",
+    "헤비보우건": "파사의포 타마모고젠",
+    "활": "파사의영궁 쿠즈노하",
+    "한손검": "파사의은부채 히메히카게",
+    "쌍검": "파사의쌍도 츠루기타테하",
+    "대검": "파사의검 오무라사키",
+    "태도": "파사의태도 이치몬지",
+    "해머": "파사의해머 우카노미타마",
+    "수렵피리": "파사의방울 이나리노카미",
+    "랜스": "파사의창 오사키토가",
+    "건랜스": "파사의등창 이즈나토카"
+   },
+   "specs": {
+    "슬래시액스": {
+     "kind": "PHIAL",
+     "label": "병 타입",
+     "text": "강격병"
+    },
+    "차지액스": {
+     "kind": "PHIAL",
+     "label": "병 타입",
+     "text": "유탄병"
+    },
+    "조충곤": {
+     "kind": "KINSECT",
+     "label": "사냥벌레",
+     "text": "공투형 · 퀵 · 절단 · 보너스: 채취 제한 해제"
+    },
+    "라이트보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "관통화염탄",
+       "c": "3",
+       "r": "대",
+       "l": "보통",
+       "color": "#FF7316"
+      },
+      {
+       "n": "화염탄",
+       "c": "5",
+       "r": "중",
+       "l": "보통",
+       "color": "#FF7316"
+      }
+     ]
+    },
+    "헤비보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "관통화염탄",
+       "c": "6",
+       "r": "중",
+       "l": "느림",
+       "color": "#FF7316"
+      },
+      {
+       "n": "화염탄",
+       "c": "6",
+       "r": "소",
+       "l": "보통",
+       "color": "#FF7316"
+      }
+     ]
+    },
+    "활": {
+     "kind": "ARROW",
+     "label": "화살 타입",
+     "list": [
+      "연사화살 Lv1",
+      "연사화살 Lv2",
+      "연사화살 Lv4",
+      "관통화살 Lv4"
+     ]
+    },
+    "수렵피리": {
+     "kind": "MELODY",
+     "label": "선율 효과",
+     "list": [
+      "회피 거리 UP",
+      "특수 게이지 가속【소】",
+      "회심률 UP【대】"
+     ]
+    },
+    "건랜스": {
+     "kind": "SHELL",
+     "label": "포격 타입",
+     "text": "방사형"
+    }
+   },
+   "armorNames": {
+    "HEAD": "음양인두관",
+    "CHEST": "음양인수의",
+    "ARMS": "음양인토시",
+    "TORSO": "음양인당대",
+    "LEGS": "음양인차고"
+   },
+   "armor": {
+    "HEAD": [
+     [
+      "LOCK_ON",
+      1
+     ],
+     [
+      "PENDING_TARGET_RESOLVE",
+      1
+     ]
+    ],
+    "CHEST": [
+     [
+      "FIRE_ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "FIRE_ATTACK",
+      2
+     ]
+    ],
+    "ARMS": [
+     [
+      "FIRE_ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "CRITICAL_ELEMENT",
+      1
+     ],
+     [
+      "CRITICAL_EYE",
+      1
+     ]
+    ],
+    "TORSO": [
+     [
+      "FIRE_ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "HIGH_PERFORMANCE_FIRE",
+      1
+     ],
+     [
+      "SP_UNDERCURRENT",
+      1
+     ]
+    ],
+    "LEGS": [
+     [
+      "FIRE_ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "SP_UNDERCURRENT",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "acidicglavenus",
+   "name": "디노발드 아종",
+   "series": "디노이에로 세트",
+   "elem": "paralysis",
+   "sort": 421,
+   "weapons": "ALL",
+   "weaponElem": "paralysis",
+   "weaponSkills": [
+    [
+     "PENDING_POWER_PARALYSIS",
+     1
+    ]
+   ],
+   "weaponNames": {
+    "슬래시액스": "잘파 스매셔",
+    "차지액스": "유참합인 메릿사니",
+    "조충곤": "유참선 포냐",
+    "라이트보우건": "잘파 블리츠",
+    "헤비보우건": "유참포 핀가르",
+    "활": "자르퍼 애로우",
+    "한손검": "잘파 배틀러",
+    "쌍검": "유참쌍인 송동",
+    "대검": "잘파 슈레더",
+    "태도": "잘파 시미터",
+    "해머": "유참퇴 알타미라",
+    "수렵피리": "유참적 파라도라",
+    "랜스": "유참창 도리네",
+    "건랜스": "잘파 버스터"
+   },
+   "specs": {
+    "슬래시액스": {
+     "kind": "PHIAL",
+     "label": "병 타입",
+     "text": "강격병"
+    },
+    "차지액스": {
+     "kind": "PHIAL",
+     "label": "병 타입",
+     "text": "유탄병"
+    },
+    "조충곤": {
+     "kind": "KINSECT",
+     "label": "사냥벌레",
+     "text": "공투형 · 파워 · 절단 · 보너스: 혼신의 공투격"
+    },
+    "라이트보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "LV1 마비탄",
+       "c": "3",
+       "r": "대",
+       "l": "보통",
+       "color": "#FFB355"
+      },
+      {
+       "n": "LV1 관통탄",
+       "c": "3",
+       "r": "대",
+       "l": "보통",
+       "color": "#5AAAFF"
+      }
+     ]
+    },
+    "헤비보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "LV1 마비탄",
+       "c": "5",
+       "r": "중",
+       "l": "조금 느림",
+       "color": "#FFB355"
+      },
+      {
+       "n": "LV1 통상탄",
+       "c": "6",
+       "r": "소",
+       "l": "보통",
+       "color": "#FFFFFF"
+      }
+     ]
+    },
+    "활": {
+     "kind": "ARROW",
+     "label": "화살 타입",
+     "list": [
+      "연사화살 Lv2",
+      "연사화살 Lv3",
+      "확산화살 Lv3",
+      "확산화살 Lv4"
+     ]
+    },
+    "수렵피리": {
+     "kind": "MELODY",
+     "label": "선율 효과",
+     "list": [
+      "열상 무효",
+      "청각 보호【소】",
+      "속성치 UP【대】"
+     ]
+    },
+    "건랜스": {
+     "kind": "SHELL",
+     "label": "포격 타입",
+     "text": "일반형"
+    }
+   },
+   "armorNames": {
+    "HEAD": "디노이에로헬름",
+    "CHEST": "디노이에로메일",
+    "ARMS": "디노이에로암",
+    "TORSO": "디노이에로코일",
+    "LEGS": "디노이에로그리브"
+   },
+   "armor": {
+    "HEAD": [
+     [
+      "PENDING_POWER_PARALYSIS",
+      2
+     ],
+     [
+      "SPECIAL_BOOST",
+      1
+     ]
+    ],
+    "CHEST": [
+     [
+      "LOCK_ON",
+      1
+     ],
+     [
+      "FIGHTING_SPIRIT",
+      2
+     ]
+    ],
+    "ARMS": [
+     [
+      "ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "COUNTER_ATTACK_STRENGTH",
+      1
+     ],
+     [
+      "POWERHOUSE",
+      1
+     ]
+    ],
+    "TORSO": [
+     [
+      "ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "PENDING_TENGAN",
+      1
+     ],
+     [
+      "POWERHOUSE",
+      1
+     ]
+    ],
+    "LEGS": [
+     [
+      "PENDING_POWER_PARALYSIS",
+      1
+     ],
+     [
+      "PURSUIT_PARALYSIS",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "daimyohermitaur",
+   "name": "다이묘자자미",
+   "series": "자자미 세트",
+   "elem": "water",
+   "sort": 640,
+   "weapons": [
+    "대검",
+    "한손검",
+    "쌍검",
+    "태도",
+    "수렵피리",
+    "랜스",
+    "건랜스",
+    "슬래시액스",
+    "조충곤",
+    "활",
+    "라이트보우건",
+    "헤비보우건"
+   ],
+   "weaponElem": "water",
+   "weaponSkills": [
+    [
+     "PENDING_STEEL_SHELL",
+     2
+    ]
+   ],
+   "weaponSkillsByCat": {
+    "랜스": [
+     [
+      "PENDING_GUARD_OFFENSE",
+      1
+     ]
+    ],
+    "건랜스": [
+     [
+      "PENDING_GUARD_OFFENSE",
+      1
+     ]
+    ],
+    "헤비보우건": [
+     [
+      "PENDING_GUARD_OFFENSE",
+      1
+     ]
+    ],
+    "한손검": [
+     [
+      "PENDING_GUARD_OFFENSE",
+      1
+     ],
+     [
+      "BREAK_ATTACK_BOOST",
+      1
+     ]
+    ],
+    "수렵피리": [
+     [
+      "PENDING_STEEL_SHELL",
+      2
+     ],
+     [
+      "BREAK_ATTACK_BOOST",
+      1
+     ]
+    ]
+   },
+   "weaponNames": {
+    "랜스": "본클로 랜스+",
+    "건랜스": "시저 건랜스+",
+    "헤비보우건": "버스터 크랩+",
+    "한손검": "듀얼 컬러페이스+",
+    "라이트보우건": "스트라이프 셸+",
+    "활": "오바사미+",
+    "쌍검": "크랩 혼+",
+    "대검": "레드 시저+",
+    "태도": "크랩 커터+",
+    "슬래시액스": "시저 액스+",
+    "조충곤": "셸 캐스터+",
+    "수렵피리": "셸 캐스터네츠+"
+   },
+   "specs": {
+    "건랜스": {
+     "kind": "SHELL",
+     "label": "포격 타입",
+     "text": "일반형"
+    },
+    "헤비보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "수냉탄",
+       "c": "6",
+       "r": "소",
+       "l": "보통",
+       "color": "#476EFF"
+      },
+      {
+       "n": "수냉탄",
+       "c": "7",
+       "r": "소",
+       "l": "조금 느림",
+       "color": "#476EFF"
+      }
+     ]
+    },
+    "라이트보우건": {
+     "kind": "AMMO",
+     "label": "탄종",
+     "rows": [
+      {
+       "n": "수냉산탄",
+       "c": "3",
+       "r": "대",
+       "l": "조금 느림",
+       "color": "#476EFF"
+      },
+      {
+       "n": "관통수냉탄",
+       "c": "3",
+       "r": "대",
+       "l": "조금 느림",
+       "color": "#476EFF"
+      }
+     ]
+    },
+    "활": {
+     "kind": "ARROW",
+     "label": "화살 타입",
+     "list": [
+      "관통화살 Lv1",
+      "관통화살 Lv2",
+      "연사화살 Lv3",
+      "연사화살 Lv4"
+     ]
+    },
+    "슬래시액스": {
+     "kind": "PHIAL",
+     "label": "병 타입",
+     "text": "강격병"
+    },
+    "조충곤": {
+     "kind": "KINSECT",
+     "label": "사냥벌레",
+     "text": "공투형 · 스태미나 · 타격 · 보너스: 기절 위력 UP"
+    },
+    "수렵피리": {
+     "kind": "MELODY",
+     "label": "선율 효과",
+     "list": [
+      "불 내성 UP",
+      "움츠리기 무효",
+      "특수 게이지 가속【대】"
+     ]
+    }
+   },
+   "armorNames": {
+    "HEAD": "자자미헬름",
+    "CHEST": "자자미메일",
+    "ARMS": "자자미암",
+    "TORSO": "자자미코일",
+    "LEGS": "자자미그리브"
+   },
+   "armor": {
+    "HEAD": [
+     [
+      "PENDING_STEEL_SHELL",
+      1
+     ],
+     [
+      "EVENT_JUMPMASTER",
+      1
+     ]
+    ],
+    "CHEST": [
+     [
+      "WATER_ATTACK_BOOST_SECRET",
+      1
+     ],
+     [
+      "PENDING_GUARD_OFFENSE",
+      2
+     ]
+    ],
+    "ARMS": [
+     [
+      "PENDING_STEEL_SHELL",
+      2
+     ],
+     [
+      "CONCENTRATION",
+      1
+     ]
+    ],
+    "TORSO": [
+     [
+      "GUARD_REFLECT",
+      1
+     ],
+     [
+      "DISABLE_PERFECT_EVADE",
+      1
+     ],
+     [
+      "GUARD_SP_CHARGE",
+      1
+     ]
+    ],
+    "LEGS": [
+     [
+      "PENDING_GUARD_OFFENSE",
+      2
+     ],
+     [
+      "GUARD",
+      1
+     ]
+    ]
+   }
   }
  ],
  "driftstones": {

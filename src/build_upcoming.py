@@ -42,12 +42,13 @@ for s in U.get('skills', []):
     if s['kind'] in SK: continue
     mx = s.get('max', 5)
     # levels: [{"eff": [10], "desc": "..."}, …] 를 적으면 수치가 있는 스킬로 (유출·공지로 수치를 아는 경우)
+    # desc: 공지에 효과 설명만 나왔을 때 — 레벨마다 같은 설명 + 「수치 미공개」
     lv = s.get('levels')
     SK[s['kind']] = {'kind': s['kind'], 'id': -1, 'name': s['name'], 'cat': s.get('cat', 'OTHERS'),
                      'max': mx, 'unknown': not lv, 'pending': True, 'sort': 99800,
                      'levels': [{'lv': i + 1, 'eff': x.get('eff', []), 'cond': [], 'desc': x.get('desc', '')}
                                 for i, x in enumerate(lv)] if lv else
-                               [{'lv': i, 'eff': [], 'cond': [], 'desc': '패치 예정 · 수치 미공개'}
+                               [{'lv': i, 'eff': [], 'cond': [], 'desc': (s['desc'] + ' (패치 예정 · 수치 미공개)') if s.get('desc') else '패치 예정 · 수치 미공개'}
                                 for i in range(1, mx + 1)]}
     added_sk.append(s['name'])
 

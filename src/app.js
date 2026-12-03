@@ -59,7 +59,7 @@ function seriesList(items) {
 }
 const W_SERIES = seriesList(WEAPONS), A_SERIES = seriesList(ARMOR);
 // 딜 관련 스킬만 필터 후보로
-const FILTER_SKILLS = Object.values(SKILLS).filter(s => !s.unknown).sort((a, b) => a.sort - b.sort);
+const FILTER_SKILLS = Object.values(SKILLS).filter(s => !s.unknown || s.pending)   // 패치 예정 스킬은 수치가 없어도 검색되게.sort((a, b) => a.sort - b.sort);
 /* 발동률 — 앞에 있는 것이 이긴다
      1. S.corr        이번 세팅에서 직접 고친 값 (집계 스킬 칸)
      2. CFG_OV.rate   스킬 매핑에서 저장한 값 (내보내기에 담긴다)
