@@ -52,6 +52,30 @@ for s in U.get('skills', []):
                                 for i in range(1, mx + 1)]}
     added_sk.append(s['name'])
 
+# ── 패치로 바뀐 스킬 (공식 가이드가 아직 옛 값일 때) ─────────────
+# skillPatch: {"FOCUS": {"max": 3, "date": "2026-12-08"}} → 최대 레벨을 줄이고, 장비에 붙은 그 스킬 레벨도 최대치로 자른다.
+# 공식 데이터의 최대 레벨이 이미 같거나 낮으면 아무것도 안 함 (그때 upcoming.json 에서 지우면 된다).
+patched = []
+for k, pt in U.get('skillPatch', {}).items():
+    if k.startswith('_') or k not in SK: continue
+    mx = pt['max']
+    if SK[k]['max'] <= mx:
+        print(f"   스킬 패치 {SK[k]['name']}: 공식 데이터에 이미 반영됨 (최대 Lv{SK[k]['max']}) — upcoming.json 에서 지워도 됨"); continue
+    old_mx = SK[k]['max']
+    SK[k]['max'] = mx
+    SK[k]['levels'] = SK[k]['levels'][:mx]
+    note = f" ({pt.get('date', '')} 패치로 최대 Lv{old_mx}→Lv{mx} · 레벨별 수치는 패치 전 값)" if not pt.get('levels') else ''
+    for i, l in enumerate(SK[k]['levels']):
+        if pt.get('levels'): l['eff'], l['desc'] = pt['levels'][i].get('eff', l['eff']), pt['levels'][i]['desc']
+        else: l['desc'] += note
+    SK[k]['patched'] = pt.get('date', True)
+    cut = 0
+    for x in W + A:
+        for g in x['g']:
+            for s_ in g['sk']:
+                if s_[0] == k and s_[1] > mx: s_[1] = mx; cut += 1
+    patched.append(f"{SK[k]['name']} 최대 Lv{old_mx}→{mx} (장비 {cut}곳 레벨 자름)")
+
 new_w, new_a = [], []
 for m in U.get('monsters', []):
     mid, series = m['id'], m['series']
@@ -128,3 +152,4 @@ for m in U.get('monsters', []):
     print(f"   {m['name']:16s} {m['series']:14s} 무기 {n}종 · 방어구 {na}부위")
 print('추가 스킬:', added_sk or '없음')
 print('표류석 보정:', ', '.join(drift_added) or '없음')
+print('스킬 패치:', ', '.join(patched) or '없음')
