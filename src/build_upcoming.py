@@ -53,7 +53,8 @@ for s in U.get('skills', []):
     added_sk.append(s['name'])
 
 # ── 패치로 바뀐 스킬 (공식 가이드가 아직 옛 값일 때) ─────────────
-# skillPatch: {"FOCUS": {"max": 3, "date": "2026-12-08"}} → 최대 레벨을 줄이고, 장비에 붙은 그 스킬 레벨도 최대치로 자른다.
+# skillPatch: {"FOCUS": {"max": 3, "date": "2026-12-08", "levels": [null, null, {eff, desc}]}}
+# → 최대 레벨을 줄이고, 장비에 붙은 그 스킬 레벨도 최대치로 자른다.
 # 공식 데이터의 최대 레벨이 이미 같거나 낮으면 아무것도 안 함 (그때 upcoming.json 에서 지우면 된다).
 patched = []
 for k, pt in U.get('skillPatch', {}).items():
@@ -64,10 +65,12 @@ for k, pt in U.get('skillPatch', {}).items():
     old_mx = SK[k]['max']
     SK[k]['max'] = mx
     SK[k]['levels'] = SK[k]['levels'][:mx]
-    note = f" ({pt.get('date', '')} 패치로 최대 Lv{old_mx}→Lv{mx} · 레벨별 수치는 패치 전 값)" if not pt.get('levels') else ''
+    # levels: [null, null, {eff, desc}] — 아는 레벨만 적고 null 은 패치 전 값 그대로 (설명 끝에 「미확인」)
+    pl = pt.get('levels') or []
     for i, l in enumerate(SK[k]['levels']):
-        if pt.get('levels'): l['eff'], l['desc'] = pt['levels'][i].get('eff', l['eff']), pt['levels'][i]['desc']
-        else: l['desc'] += note
+        lp = pl[i] if i < len(pl) else None
+        if lp: l['eff'], l['desc'] = lp.get('eff', l['eff']), lp.get('desc', l['desc'])
+        else: l['desc'] += f" ({pt.get('date', '')} 패치 후 수치 미확인 · 패치 전 값)"
     SK[k]['patched'] = pt.get('date', True)
     cut = 0
     for x in W + A:

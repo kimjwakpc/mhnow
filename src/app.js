@@ -243,7 +243,7 @@ function openPicker(cfg) {
   const d2 = document.createElement('div'); d2.className = 'fset';
   d2.innerHTML = `<div class="lbl">스킬 · 이름</div><div class="row">
     <div><select id="mo-skill"></select></div>
-    <div><input type="text" id="mo-q" placeholder="이름 · 몬스터 · 탄종 · 선율 검색"></div></div>`;
+    <div><input type="text" id="mo-q" placeholder="${esc(cfg.ph || '이름 · 몬스터 · 탄종 · 선율 검색')}"></div></div>`;
   fb.prepend(d2);          // 가장 많이 쓰는 칸이라 맨 위로 — 폰에서 아이콘 그리드에 묻히지 않게
   /* 스킬 목록은 「지금 고를 수 있는 것」만 — 무기는 72종만 가지고 있어서 전체 136종을 늘어놓으면
      절반 이상이 눌러도 0개가 나온다. 무기 종류를 고르면 거기에 있는 스킬로 한 번 더 좁힌다. */
@@ -305,6 +305,18 @@ function openPicker(cfg) {
 const qNorm = s => String(s || '').toLowerCase().replace(/[\s\-·.]/g, '');
 const monName = x => (x && x.mon && MONS[x.mon]?.name) || '';
 const wHay = w => qNorm(w.final + w.base + w.series + monName(w) + specTags(w).join(' ') + specShort(w));
+/* 방어구 검색어에서 표류석 슬롯 조건을 떼어 낸다 — 「슬롯2」 「2슬롯」 「◇2」 「2칸」 → slot 2, 나머지는 이름 검색 */
+const SLOT_RE = /(?:슬롯|◇)\s*(\d)|(\d)\s*(?:슬롯|칸)/;
+const _slotQ = new Map();
+function slotQ(raw) {
+  raw = String(raw || '');
+  if (!_slotQ.has(raw)) {
+    const m = raw.match(SLOT_RE);
+    _slotQ.set(raw, { q: qNorm(m ? raw.replace(SLOT_RE, ' ') : raw), slot: m ? Number(m[1] ?? m[2]) : null });
+  }
+  return _slotQ.get(raw);
+}
+const aSlot = a => a.g[a.g.length - 1].slot;
 const aHay = a => qNorm(a.series + a.name + monName(a) + a.skAll.map(skName).join(''));
 const SERIES_HAY = {};
 function seriesHay(name) {                     // 방어구 세트 검색어 — 세트 이름 · 몬스터 이름 · 부위 이름
@@ -626,7 +638,8 @@ function pickArmor(part) {
     title: PARTNAME[part] + ' 방어구 선택', items: ARMOR_BY_PART[part],
     filters: ['series'], seriesSrc: seriesList(ARMOR_BY_PART[part]), memo: 'armor',   // 부위끼리 필터 공유
     match: (a, f) => (!f.series || a.series === f.series) && (!f.skill || a.skAll.includes(f.skill))
-      && (!f.q || aHay(a).includes(f.q)),
+      && (() => { const { q, slot } = slotQ(f.qRaw); return (slot == null || aSlot(a) === slot) && (!q || aHay(a).includes(q)); })(),
+    ph: '이름 · 몬스터 · 스킬 검색 — 「슬롯2」로 표류석 2칸만',
     render: a => { const g = a.g[a.g.length - 1];
       return `<button class="pitem ${S.a[part].id === a.id ? 'on' : ''}" data-pick="${a.id}" data-tip="a|${a.id}">
         <span class="ic">${a.icon ? `<img loading="lazy" src="${a.icon}">` : ''}</span>
@@ -724,7 +737,7 @@ function openArmorBulk() {
           <select class="sm" id="bk-mode" style="width:auto;margin-left:6px">
             <option value="or">고른 스킬 중 하나라도</option><option value="and">고른 스킬 전부</option></select>
           <span class="clr" id="bk-clear">조건 전체 해제</span></div>
-        <input type="text" id="bk-sq" style="margin-bottom:7px" placeholder="스킬 · 세트 · 몬스터 검색 — 예: 회심, 번개, 키린, 레우스">
+        <input type="text" id="bk-sq" style="margin-bottom:7px" placeholder="스킬 · 세트 · 몬스터 검색 — 예: 회심, 번개, 키린, 레우스, 슬롯2">
         <div class="selskills" id="bk-sres" style="margin-bottom:7px"></div>
         <div class="selskills" id="bk-tags"></div>
       </div>
@@ -756,15 +769,16 @@ function openArmorBulk() {
 
     // 검색 결과 — 스킬 후보와 세트(몬스터 이름으로도) 후보를 한 줄에. 눌러서 조건에 추가 (스킬 · 세트는 OR)
     const sres = $('#bk-sres');
-    if (!f.sq) sres.innerHTML = '<span class="note">스킬 · 세트 · 몬스터 이름 일부를 입력하면 후보가 뜹니다. 눌러서 추가하세요.</span>';
+    const slotNote = f.slot != null ? `<span class="tag slot">표류석 슬롯 ${f.slot}칸만</span>` : '';
+    if (!f.sq) sres.innerHTML = slotNote || '<span class="note">스킬 · 세트 · 몬스터 이름 일부를 입력하면 후보가 뜹니다. 눌러서 추가하세요. 「슬롯2」 로 표류석 2칸만.</span>';
     else {
       const sk = FILTER_SKILLS.filter(x => qNorm(x.name).includes(f.sq) && !f.skills.includes(x.kind)).slice(0, 30);
       const se = A_SERIES.filter(x => !f.series.includes(x.name) && seriesHay(x.name).includes(f.sq)).slice(0, 20);
-      sres.innerHTML = sk.length || se.length ? sk.map(x =>
+      sres.innerHTML = slotNote + (sk.length || se.length ? sk.map(x =>
         `<button class="btn sm" data-addsk="${x.kind}" style="${cfgOf(x.kind)?.g ? 'border-color:#2b5734;color:#8fdc9a' : ''}">
           ＋ ${esc(x.name)}</button>`).join('') + se.map(x => { const mn = monName(x);
         return `<button class="btn sm set" data-addser="${esc(x.name)}">＋ ${esc(x.name)}${mn && !x.name.includes(mn) ? ` <span class="note">${esc(mn)}</span>` : ''}</button>`; }).join('')
-        : '<span class="note">일치하는 스킬 · 세트가 없습니다.</span>';
+        : '<span class="note">일치하는 스킬 · 세트가 없습니다.</span>');
       sres.querySelectorAll('[data-addsk]').forEach(b => b.onclick = () => { f.skills.push(b.dataset.addsk); paint(); });
       sres.querySelectorAll('[data-addser]').forEach(b => b.onclick = () => { f.series = [...f.series, b.dataset.addser]; paint(); });
     }
@@ -782,6 +796,7 @@ function openArmorBulk() {
 
     // 스킬 조건과 세트 조건은 OR — 둘 중 하나라도 맞으면 남긴다
     const match = a => {
+      if (f.slot != null && aSlot(a) !== f.slot) return false;      // 슬롯 조건은 AND
       if (!f.skills.length && !f.series.length) return true;
       const skHit = f.skills.length && (f.mode === 'and'
         ? f.skills.every(k => a.skAll.includes(k)) : f.skills.some(k => a.skAll.includes(k)));
@@ -826,11 +841,13 @@ function openArmorBulk() {
     $('#bk-prev').innerHTML = pv.html;
     $('#bk-slots').textContent = `· 부위 ${Object.keys(pick).length}/5 · 표류석 슬롯 ${pv.slots}칸`;
   }
+  // 검색어 속 「슬롯2」 는 표류석 슬롯 조건으로 떼어 내고, 나머지만 스킬 · 세트 후보 검색에 쓴다
+  const setSq = raw => { f.sqRaw = raw; ({ q: f.sq, slot: f.slot } = slotQ(raw)); };
   $('#bk-sq').value = f.sqRaw || ''; $('#bk-mode').value = f.mode;
-  f.sq = qNorm(f.sqRaw);
-  $('#bk-sq').oninput = e => { f.sqRaw = e.target.value; f.sq = qNorm(e.target.value); paint(); };
+  setSq(f.sqRaw);
+  $('#bk-sq').oninput = e => { setSq(e.target.value); paint(); };
   $('#bk-mode').onchange = e => { f.mode = e.target.value; paint(); };
-  $('#bk-clear').onclick = () => { f.skills = []; f.series = []; f.q = ''; f.sq = ''; f.qRaw = ''; f.sqRaw = '';
+  $('#bk-clear').onclick = () => { f.skills = []; f.series = []; f.q = ''; f.sq = ''; f.qRaw = ''; f.sqRaw = ''; f.slot = null;
     $('#bk-sq').value = ''; paint(); };
   $('#bk-none').onclick = () => { PARTS.forEach(p => delete pick[p]); paint(true); };
   $('#bk-ok').onclick = () => {
@@ -1479,6 +1496,7 @@ function buildDex() {
       : PARTS.map(p => `<option value="${p}">${PARTNAME[p]}</option>`).join(''));
     elm.classList.toggle('hide', kind.value !== 'w');
     sort.classList.toggle('hide', kind.value !== 'w');
+    q.placeholder = kind.value === 'w' ? '이름 · 세트 · 몬스터 · 스킬 검색' : '이름 · 세트 · 몬스터 · 스킬 검색 — 「슬롯2」로 표류석 2칸만';
   };
   kind.onchange = () => { fillCat(); draw(); };
   [cat, elm, sort].forEach(x => x.onchange = draw);
@@ -1504,8 +1522,9 @@ function buildDex() {
           <td><span class="note">${esc(specShort(w))}</span></td></tr>`; }).join('')}
         </tbody></table>${list.length > 400 ? '<div class="note" style="padding:8px">상위 400개 표시 — 검색으로 좁혀보세요.</div>' : ''}`;
     } else {
-      const list = ARMOR.filter(a => (!cat.value || a.cat === cat.value)
-        && (!kw || aHay(a).includes(kw)));
+      const { q: akw, slot } = slotQ(q.value);
+      const list = ARMOR.filter(a => (!cat.value || a.cat === cat.value) && (slot == null || aSlot(a) === slot)
+        && (!akw || aHay(a).includes(akw)));
       $('#dx-count').textContent = list.length + '개';
       box.innerHTML = `<table class="cardtbl dx-a"><thead><tr><th></th><th>세트</th><th>부위</th><th class="n">최대G</th>
         <th class="n">방어력</th><th class="n">슬롯</th><th>스킬</th></tr></thead><tbody>${
