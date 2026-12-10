@@ -134,6 +134,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 #bk-sres .btn.set{border-color:var(--accent-line);color:#f2cf8a}
 #bk-tags .tag.set{border-color:var(--accent-line);background:var(--accent-soft);color:#f2cf8a}
 #bk-tags .tag.set button{color:#e0b465}
+#bk-tags .tag.dslot{border-color:#2b5734;background:rgba(80,180,100,.12);color:#a8e6b2}
+#bk-tags .tag.dslot button{color:#8fdc9a}
+#bk-sres .btn.dslot{border-color:#2b5734;color:#a8e6b2}
 .ow-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .ow-list .pitem .tx b .chip{font-size:10px;vertical-align:1px}
 .ow-list .pitem .st span{font-weight:700}

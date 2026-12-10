@@ -143,6 +143,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 #bk-sres .btn.set{border-color:var(--accent-line);color:#f2cf8a}
 #bk-tags .tag.set{border-color:var(--accent-line);background:var(--accent-soft);color:#f2cf8a}
 #bk-tags .tag.set button{color:#e0b465}
+#bk-tags .tag.dslot{border-color:#2b5734;background:rgba(80,180,100,.12);color:#a8e6b2}
+#bk-tags .tag.dslot button{color:#8fdc9a}
+#bk-sres .btn.dslot{border-color:#2b5734;color:#a8e6b2}
 .ow-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .ow-list .pitem .tx b .chip{font-size:10px;vertical-align:1px}
 .ow-list .pitem .st span{font-weight:700}
@@ -1946,22 +1949,22 @@ function openArmorBulk() {
   const pick = {};
   PARTS.forEach(p => { if (S.a[p].id) pick[p] = { id: S.a[p].id, gr: S.a[p].gr }; });
   const mem = MEMO.bulkArmor;
-  const f = mem ? { ...mem.f, skills: [...mem.f.skills], series: [...mem.f.series] }
-    : { skills: [], series: [], q: '', sq: '', qRaw: '', sqRaw: '', mode: 'or' };
+  const f = mem ? { ...mem.f, skills: [...mem.f.skills], series: [...mem.f.series], slots: [...(mem.f.slots || [])] }
+    : { skills: [], series: [], slots: [], q: '', sq: '', qRaw: '', sqRaw: '', mode: 'or' };
   const same = () => PARTS.every(p => (pick[p]?.id || null) === (S.a[p].id || null)
     && (!pick[p] || pick[p].gr === S.a[p].gr));
   document.body.style.overflow = 'hidden';
   const root = $('#modal-root');
   root.innerHTML = `<div class="modal" id="mo"><div class="modal-in wide">
     <div class="modal-hd"><h3>방어구 일괄 선택</h3>
-      <span class="note">스킬과 세트는 <b>OR</b> — 둘 중 하나라도 맞으면 후보에 남습니다</span>
+      <span class="note">스킬 · 세트 · 슬롯은 <b>OR</b> — 하나라도 맞으면 후보에 남습니다</span>
       <button class="btn gh" style="margin-left:auto" id="mo-x">✕ 닫기</button></div>
     <div class="modal-bd">
       <div class="fset"><div class="lbl">스킬 · 세트 조건
           <select class="sm" id="bk-mode" style="width:auto;margin-left:6px">
             <option value="or">고른 스킬 중 하나라도</option><option value="and">고른 스킬 전부</option></select>
           <span class="clr" id="bk-clear">조건 전체 해제</span></div>
-        <input type="text" id="bk-sq" style="margin-bottom:7px" placeholder="스킬 · 세트 · 몬스터 검색 — 예: 회심, 번개, 키린, 레우스, 슬롯2">
+        <input type="text" id="bk-sq" style="margin-bottom:7px" placeholder="스킬 · 세트 · 몬스터 · 슬롯 검색 — 예: 회심, 번개, 키린, 레우스, 슬롯2">
         <div class="selskills" id="bk-sres" style="margin-bottom:7px"></div>
         <div class="selskills" id="bk-tags"></div>
       </div>
@@ -1993,24 +1996,32 @@ function openArmorBulk() {
 
     // 검색 결과 — 스킬 후보와 세트(몬스터 이름으로도) 후보를 한 줄에. 눌러서 조건에 추가 (스킬 · 세트는 OR)
     const sres = $('#bk-sres');
-    const slotNote = f.slot != null ? `<span class="tag slot">표류석 슬롯 ${f.slot}칸만</span>` : '';
-    if (!f.sq) sres.innerHTML = slotNote || '<span class="note">스킬 · 세트 · 몬스터 이름 일부를 입력하면 후보가 뜹니다. 눌러서 추가하세요. 「슬롯2」 로 표류석 2칸만.</span>';
+    // 「슬롯2」 → 표류석 슬롯 후보 (숫자 없이 「슬롯」 만 치면 1 · 2칸 둘 다)
+    const slotCand = (f.slotQ != null ? [f.slotQ] : f.slotAny ? [2, 1] : []).filter(n => !f.slots.includes(n));
+    const slotBtns = slotCand.map(n => `<button class="btn sm dslot" data-addslot="${n}">＋ 표류석 슬롯 ${n}칸</button>`).join('');
+    if (!f.sq && !slotBtns) sres.innerHTML = '<span class="note">스킬 · 세트 · 몬스터 이름 · 「슬롯2」를 입력하면 후보가 뜹니다. 눌러서 추가하세요.</span>';
+    else if (!f.sq) sres.innerHTML = slotBtns;
     else {
       const sk = FILTER_SKILLS.filter(x => qNorm(x.name).includes(f.sq) && !f.skills.includes(x.kind)).slice(0, 30);
       const se = A_SERIES.filter(x => !f.series.includes(x.name) && seriesHay(x.name).includes(f.sq)).slice(0, 20);
-      sres.innerHTML = slotNote + (sk.length || se.length ? sk.map(x =>
+      sres.innerHTML = slotBtns + (sk.length || se.length ? sk.map(x =>
         `<button class="btn sm" data-addsk="${x.kind}" style="${cfgOf(x.kind)?.g ? 'border-color:#2b5734;color:#8fdc9a' : ''}">
           ＋ ${esc(x.name)}</button>`).join('') + se.map(x => { const mn = monName(x);
         return `<button class="btn sm set" data-addser="${esc(x.name)}">＋ ${esc(x.name)}${mn && !x.name.includes(mn) ? ` <span class="note">${esc(mn)}</span>` : ''}</button>`; }).join('')
-        : '<span class="note">일치하는 스킬 · 세트가 없습니다.</span>');
+        : slotBtns ? '' : '<span class="note">일치하는 스킬 · 세트가 없습니다.</span>');
       sres.querySelectorAll('[data-addsk]').forEach(b => b.onclick = () => { f.skills.push(b.dataset.addsk); paint(); });
       sres.querySelectorAll('[data-addser]').forEach(b => b.onclick = () => { f.series = [...f.series, b.dataset.addser]; paint(); });
     }
+    sres.querySelectorAll('[data-addslot]').forEach(b => b.onclick = () => { f.slots = [...f.slots, Number(b.dataset.addslot)]; paint(); });
 
-    $('#bk-tags').innerHTML = f.skills.length || f.series.length ? f.skills.map(k =>
+    $('#bk-tags').innerHTML = f.skills.length || f.series.length || f.slots.length ? f.skills.map(k =>
       `<span class="tag">${esc(skName(k))}<button data-rm="${k}">✕</button></span>`).join('') + f.series.map(n =>
-      `<span class="tag set">${esc(n)}<button data-rmser="${esc(n)}">✕</button></span>`).join('')
-      : '<span class="note">선택된 스킬 · 세트 없음</span>';
+      `<span class="tag set">${esc(n)}<button data-rmser="${esc(n)}">✕</button></span>`).join('') + f.slots.map(n =>
+      `<span class="tag dslot">표류석 슬롯 ${n}칸<button data-rmslot="${n}">✕</button></span>`).join('')
+      : '<span class="note">선택된 스킬 · 세트 · 슬롯 없음</span>';
+    $('#bk-tags').querySelectorAll('[data-rmslot]').forEach(b => b.onclick = () => {
+      f.slots = f.slots.filter(x => x !== Number(b.dataset.rmslot)); paint();
+    });
     $('#bk-tags').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
       f.skills = f.skills.filter(x => x !== b.dataset.rm); paint();
     });
@@ -2018,27 +2029,26 @@ function openArmorBulk() {
       f.series = f.series.filter(x => x !== b.dataset.rmser); paint();
     });
 
-    // 스킬 조건과 세트 조건은 OR — 둘 중 하나라도 맞으면 남긴다
+    // 스킬 · 세트 · 슬롯 조건은 OR — 하나라도 맞으면 남긴다
     const match = a => {
-      if (f.slot != null && aSlot(a) !== f.slot) return false;      // 슬롯 조건은 AND
-      if (!f.skills.length && !f.series.length) return true;
+      if (!f.skills.length && !f.series.length && !f.slots.length) return true;
       const skHit = f.skills.length && (f.mode === 'and'
         ? f.skills.every(k => a.skAll.includes(k)) : f.skills.some(k => a.skAll.includes(k)));
-      return skHit || f.series.includes(a.series);
+      return skHit || f.series.includes(a.series) || f.slots.includes(aSlot(a));
     };
     // 고른 스킬을 많이·높게 주는 순 → 그다음 고른 세트
     const score = a => {
       const g = a.g[a.g.length - 1];
       let hit = 0, lv = 0;
       f.skills.forEach(k => { const e = g.sk.find(x => x[0] === k); if (e) { hit++; lv += e[1]; } });
-      return [hit, lv, f.series.includes(a.series) ? 1 : 0, g.slot];
+      return [hit, lv, (f.series.includes(a.series) ? 1 : 0) + (f.slots.includes(g.slot) ? 1 : 0), g.slot];
     };
     // 다시 그려도 각 열의 스크롤 위치 유지 (항목을 누를 때마다 맨 위로 튀지 않게)
     const colY = Object.fromEntries(PARTS.map(p => [p, (keep ? scrollOf(`#bk-cols [data-col="${p}"]`) : 0) || (paint.colY || {})[p] || 0]));
     paint.colY = null;
     $('#bk-cols').innerHTML = PARTS.map(p => {
       const list = ARMOR_BY_PART[p].filter(match);
-      if (f.skills.length || f.series.length) list.sort((a, b) => {
+      if (f.skills.length || f.series.length || f.slots.length) list.sort((a, b) => {
         const A = score(a), B = score(b);
         return B[0] - A[0] || B[1] - A[1] || B[2] - A[2] || B[3] - A[3] || a.ssort - b.ssort;
       });
@@ -2065,13 +2075,17 @@ function openArmorBulk() {
     $('#bk-prev').innerHTML = pv.html;
     $('#bk-slots').textContent = `· 부위 ${Object.keys(pick).length}/5 · 표류석 슬롯 ${pv.slots}칸`;
   }
-  // 검색어 속 「슬롯2」 는 표류석 슬롯 조건으로 떼어 내고, 나머지만 스킬 · 세트 후보 검색에 쓴다
-  const setSq = raw => { f.sqRaw = raw; ({ q: f.sq, slot: f.slot } = slotQ(raw)); };
+  // 검색어 속 「슬롯2」 는 표류석 슬롯 후보로 떼어 내고, 나머지만 스킬 · 세트 후보 검색에 쓴다
+  const setSq = raw => {
+    f.sqRaw = raw; ({ q: f.sq, slot: f.slotQ } = slotQ(raw));
+    f.slotAny = f.slotQ == null && /슬롯|◇/.test(raw || '');
+    if (f.slotAny) f.sq = qNorm(String(raw).replace(/슬롯|◇/g, ''));
+  };
   $('#bk-sq').value = f.sqRaw || ''; $('#bk-mode').value = f.mode;
   setSq(f.sqRaw);
   $('#bk-sq').oninput = e => { setSq(e.target.value); paint(); };
   $('#bk-mode').onchange = e => { f.mode = e.target.value; paint(); };
-  $('#bk-clear').onclick = () => { f.skills = []; f.series = []; f.q = ''; f.sq = ''; f.qRaw = ''; f.sqRaw = ''; f.slot = null;
+  $('#bk-clear').onclick = () => { f.skills = []; f.series = []; f.q = ''; f.sq = ''; f.qRaw = ''; f.sqRaw = ''; f.slots = [];
     $('#bk-sq').value = ''; paint(); };
   $('#bk-none').onclick = () => { PARTS.forEach(p => delete pick[p]); paint(true); };
   $('#bk-ok').onclick = () => {
