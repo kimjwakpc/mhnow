@@ -93,12 +93,13 @@ for m in U.get('monsters', []):
         sk = m.get('weaponSkillsByCat', {}).get(c, base)
         nm = m.get('weaponNames', {}).get(c) or f"{m['name']} {c}"
         # weaponStats: [공격, 속성, 회심%] = G10 Lv5. Lv1~4 는 이벤트 무기와 같은 배율로 역산
-        st = m.get('weaponStats')
+        # weaponStatsByCat / weaponElemByCat: 무기 종류별로 다를 때 (디노발드 아종 보우건 = 무속성 · 공격 2698)
+        st = m.get('weaponStatsByCat', {}).get(c) or m.get('weaponStats')
         lvs = ([[round(st[0] * R_ATK[i]), round(st[1] * R_ELE[i]) if st[1] else 0, st[2]] for i in range(5)]
                if st else [[0, 0, 0]] * 5)
         new_w.append({
             'id': f'PENDING_{mid}_{CATKEY[c]}', 'cat': CATKEY[c], 'catName': c,
-            'elem': m.get('weaponElem', 'no'), 'sid': 9400, 'skey': 'PENDING_' + mid,
+            'elem': m.get('weaponElemByCat', {}).get(c, m.get('weaponElem', 'no')), 'sid': 9400, 'skey': 'PENDING_' + mid,
             'series': series, 'mon': mid, 'icon': ('mon:' + mid) if m.get('icon') else None,   # 실제 그림은 몬스터에만 한 번 (app.js 가 풀어 씀)
             'ssort': SSORT_BASE + m.get('sort', 0), 'pending': True, 'upcoming': True, 'released': bool(m.get('released')), 'event': bool(m.get('event')),
             'base': nm, 'final': nm, 'img': None, 'spec': m.get('specs', {}).get(c),
@@ -118,7 +119,8 @@ for m in U.get('monsters', []):
             'mon': mid, 'icon': ('mon:' + mid) if m.get('icon') else None, 'ssort': SSORT_BASE + m.get('sort', 0),
             'name': m.get('armorNames', {}).get(p, m['name']), 'event': bool(m.get('event')), 'pending': True, 'upcoming': True, 'released': bool(m.get('released')),
             'skAll': sorted({x[0] for x in sk}),
-            'g': [{'gr': 10, 'slot': m.get('slot', 1), 'sk': [list(x) for x in sk], 'def': [m.get('def', 197)] * 5}],
+            # slots: {"HEAD": 2} — 부위별 표류석 슬롯 (없으면 slot)
+            'g': [{'gr': 10, 'slot': m.get('slots', {}).get(p, m.get('slot', 1)), 'sk': [list(x) for x in sk], 'def': [m.get('def', 197)] * 5}],
         })
 
 # ── 표류석 보정 ───────────────────────────────────────────
@@ -139,6 +141,17 @@ if U.get('driftstones') and os.path.exists(DR):
             drift_added.append(f"{color} {SK[k]['name']}")
     if drift_added:
         json.dump(D, open(DR, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+# ── 새 표류석 종류 (driftstonesNew: {"보라색【X】": [kind, …]}) — 그 종류에서만 나오는 스킬 목록, 공용 없음 ──
+if U.get('driftstonesNew') and os.path.exists(DR):
+    D = json.load(open(DR, encoding='utf-8'))
+    for color, kinds in U['driftstonesNew'].items():
+        if color.startswith('_') or any(x['color'] == color for x in D): continue
+        miss = [k for k in kinds if k not in SK]
+        if miss: print(f'   새 표류석 {color}: skills.json 에 없는 스킬 {miss} — 건너뜀')
+        D.append({'color': color, 'own': [k for k in kinds if k in SK], 'common': [], 'pending': True})
+        drift_added.append(f"새 종류 {color} ({len(kinds)}종)")
+    json.dump(D, open(DR, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 W += new_w
 A += new_a
