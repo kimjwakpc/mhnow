@@ -34,6 +34,7 @@ const SKILL_CFG = {
   ATTACK_UP_CRITICAL_DOWN:    { g:'B', i:0, s:1, corr:1,           // 전심전력
                                 also:[{ g:'CRIT', i:2, s:-0.01, corr:1 }] },
   MULTI_ATTACK_BOOST:         { g:'B', i:0, s:1, corr:1 },         // 그룹 사냥 강화【공격】
+  PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:0.5 },       // 힘 모으기【마비】 — 마비시킬 때마다 공격력 +100, 최대 1/2/3회 (eff[0] = 최대 누적). 마비 횟수 · 유지를 반으로 봄 (12.09 신규)
   OFFENSIVE_GUARD:            { g:'A', i:0, s:0.01, corr:1 },      // 공격적인 방어
   FORTIFY:                    { g:'A', i:0, s:0.01, corr:1 },      // 불굴
   POWERHOUSE:                 { g:'F', i:0, s:0.01, corr:1 },      // 공격 활성 (물리 최종곱)
@@ -91,6 +92,7 @@ const SKILL_CFG = {
   CRITICAL_RANGE_BOOST:       { g:'G', i:0, s:0.01, corr:1 },      // 적정 거리 위력 UP
   DISABLE_PERFECT_EVADE:      { g:'G', i:0, s:0.01, corr:1 },      // 과감
   BLOODBLIGHT_CLOAK:          { g:'G', i:0, s:0.01, corr:0.7 },    // 겁혈 망토
+  PENDING_GUARD_OFFENSE:      { g:'G', i:0, s:0.01, corr:1 },      // 견수공세 — 가드 후 10초 주는 대미지 5/10/15/20/30% (12.09 신규)
 
   // ---- 추가 매핑 (공식 스킬 설명 기준) ----
   // "공격력이 N 상승" → B(가산) / "공격력이 N% 상승" → A(곱연산) / "주는 대미지가 N% 증가" → G(최종곱)
