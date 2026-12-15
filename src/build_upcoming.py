@@ -142,17 +142,6 @@ if U.get('driftstones') and os.path.exists(DR):
     if drift_added:
         json.dump(D, open(DR, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
-# ── 새 표류석 종류 (driftstonesNew: {"보라색【X】": [kind, …]}) — 그 종류에서만 나오는 스킬 목록, 공용 없음 ──
-if U.get('driftstonesNew') and os.path.exists(DR):
-    D = json.load(open(DR, encoding='utf-8'))
-    for color, kinds in U['driftstonesNew'].items():
-        if color.startswith('_') or any(x['color'] == color for x in D): continue
-        miss = [k for k in kinds if k not in SK]
-        if miss: print(f'   새 표류석 {color}: skills.json 에 없는 스킬 {miss} — 건너뜀')
-        D.append({'color': color, 'own': [k for k in kinds if k in SK], 'common': [], 'pending': True})
-        drift_added.append(f"새 종류 {color} ({len(kinds)}종)")
-    json.dump(D, open(DR, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-
 W += new_w
 A += new_a
 W.sort(key=lambda x: (WORDER.index(x['catName']), x['ssort'], x['series'], x['base']))

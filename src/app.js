@@ -654,6 +654,7 @@ function pickArmor(part) {
 function pickStone(part, idx) {
   const cur = S.a[part].stones[idx];
   let color = cur?.color || MEMO.stoneColor || DRIFT[0].color;
+  if (!DRIFT_BY_COLOR[color]) color = DRIFT_BY_COLOR[STONE_COLOR_OF[cur?.kind]] ? STONE_COLOR_OF[cur.kind] : DRIFT[0].color;
   document.body.style.overflow = 'hidden';
   const root = $('#modal-root');
   const draw = () => {
@@ -666,8 +667,7 @@ function pickStone(part, idx) {
     };
     $('#mo-list').innerHTML =
       `<div style="grid-column:1/-1" class="lbl">${color} 전용</div>` + d.own.map(k => mk(k, 1)).join('') +
-      (d.common.length ? `<div style="grid-column:1/-1;margin-top:8px" class="lbl">공용 (모든 색 공통)</div>` + d.common.map(k => mk(k, 0)).join('')
-        : `<div style="grid-column:1/-1;margin-top:8px" class="note">이 표류석은 위 스킬만 나옵니다 (공용 없음)</div>`);
+      `<div style="grid-column:1/-1;margin-top:8px" class="lbl">공용 (모든 색 공통)</div>` + d.common.map(k => mk(k, 0)).join('');
     $('#mo-list').querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
       S.a[part].stones[idx] = { color, kind: b.dataset.sk, lv: 1 };
       closeModal(); renderArmor(); render();
@@ -886,12 +886,12 @@ function openArmorBulk() {
    ========================================================= */
 const STONE_COLOR_OF = (() => {
   const m = {};
+  DRIFT.forEach(d => d.own.forEach(k => m[k] = d.color));
   (DRIFT[0]?.common || []).forEach(k => m[k] = '공용');
-  DRIFT.forEach(d => d.own.forEach(k => { if (!m[k]) m[k] = d.color; }));
   return m;
 })();
 const COLOR_HEX = { 적색: '#e2564a', 황색: '#e8c04a', 청색: '#4a8fe2', 하늘색: '#6fd0e8',
-  흑색: '#7a8595', 백색: '#e8ecf2', 보라색: '#b072e8', '보라색【X】': '#d79bff', 공용: '#5ec26a' };
+  흑색: '#7a8595', 백색: '#e8ecf2', 보라색: '#b072e8', 공용: '#5ec26a' };
 
 function totalSlots() {
   let n = 0;
@@ -944,9 +944,7 @@ function openStoneBulk() {
     const all = [];
     DRIFT.forEach(d => d.own.forEach(k => all.push({ k, c: d.color })));
     (DRIFT[0]?.common || []).forEach(k => all.push({ k, c: '공용' }));
-    const seen = new Set();   // 「전체」에서는 여러 색에 있는 스킬(【X】 등)을 한 번만
-    let list = all.filter(x => (!color || x.c === color) && (!q || skName(x.k).toLowerCase().includes(q))
-      && (color || !seen.has(x.k) && seen.add(x.k)));
+    let list = all.filter(x => (!color || x.c === color) && (!q || skName(x.k).toLowerCase().includes(q)));
     list.sort((a, b) => (cfgOf(b.k)?.g ? 1 : 0) - (cfgOf(a.k)?.g ? 1 : 0) || skName(a.k).localeCompare(skName(b.k), 'ko'));
     const listY = keep ? scrollOf('#st-list') : 0;
     $('#st-list').innerHTML = list.map(x => {
@@ -1441,6 +1439,10 @@ function restore(b) {
   S.w = clone(b.w); S.a = clone(b.a); S.style = clone(b.style || S.style);
   S.corr = { ...b.corr }; S.trig = { ...(b.trig || {}) }; S.motion = b.motion || 0;
   PARTS.forEach(p => { if (!S.a[p]) S.a[p] = { id: null, gr: null, stones: [] }; });
+  // 없어진 색으로 저장된 표류석(2026-12 잠깐 있던 「보라색【X】」)은 스킬의 원래 색으로 고친다
+  PARTS.forEach(p => (S.a[p].stones || []).forEach(x => {
+    if (x && x.color !== '공용' && !DRIFT_BY_COLOR[x.color]) x.color = STONE_COLOR_OF[x.kind] || '공용';
+  }));
   $('#motion').value = S.motion || '';
   renderWeapon(); renderArmor(); render();
 }
