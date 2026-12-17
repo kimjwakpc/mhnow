@@ -1254,7 +1254,8 @@ function renderSkills(agg, blocked) {
         <span class="chip ${ovf ? 'r' : (blk ? 'w' : (act ? 'g' : ''))}">Lv${ovf
           ? `<b style="color:var(--bad)">${rawLv}</b>` : rawLv}/${max}</span>
         <em>${blk ? `미발동 — ${esc(blk.needName)} Lv${blk.needLv} 필요 (현재 ${blk.have})`
-              : (act ? (GROUP_LABEL[cfg.g] || cfg.g) : '딜 미반영')}</em></div>
+              : (act ? (GROUP_LABEL[cfg.g] || cfg.g) + (cfg.cats && !cfg.cats.includes(W_BY_ID[S.w.id]?.catName)
+                  ? ` · ${cfg.cats.join('·')} 전용 — 지금 무기는 미반영` : '') : '딜 미반영')}</em></div>
       <div class="ds">${skillDescHtml(k, lv)}</div>
       <div>${act ? `<input type="number" step="0.01" min="0" max="99" value="${corr}" data-corr="${k}"${
         cur ? ' disabled title="발동/미발동을 고른 상태에서는 고칠 수 없습니다 — 평균을 누르면 다시 열립니다"'

@@ -39,7 +39,8 @@ const SKILL_CFG = {
   PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:1, rate:2, onv:3, cond:true, stackCap:1 },
   OFFENSIVE_GUARD:            { g:'A', i:0, s:0.01, corr:1 },      // 공격적인 방어
   FORTIFY:                    { g:'A', i:0, s:0.01, corr:1 },      // 불굴
-  PENDING_CHUJUNGYEOK:        { g:'A', i:0, s:0.01, corr:0.6 },    // 중순격 — 방패 타격 위력 20/35/50/70/90% (12.09 신규). 방패 위주 세팅 기준 발동률 0.6
+  PENDING_CHUJUNGYEOK:        { g:'A', i:0, s:0.01, corr:0.6,      // 중순격 — 방패 타격 위력 20/35/50/70/90% (12.09 신규). 방패 위주 세팅 기준 발동률 0.6
+                                cats:['한손검','랜스','건랜스','차지액스'] },   // 방패 있는 무기만
   POWERHOUSE:                 { g:'F', i:0, s:0.01, corr:1 },      // 공격 활성 (물리 최종곱)
 
   // ---- D : 속성 가산 ----
@@ -248,6 +249,8 @@ function calcDamage(p) {
     if (cfg.perCrit) raw = (L.eff[cfg.i] ?? 0) * Math.max(0, Math.round(wCrit * 1000) / 10);   // 무기 회심 1%당 N
     // 속성 특화 스킬은 무기 속성이 일치할 때만
     if (cfg.elem && cfg.elem !== p.weaponElem) return;
+    // 무기 종류 한정 스킬 (cats: 무기 종류 이름 목록) — 중순격은 방패 있는 무기만
+    if (cfg.cats && !cfg.cats.includes(p.weaponCat)) return;
     let c = corrOv[kind] ?? cfg.corr;
     if (cfg.stackCap != null) c = Math.min(c, L.eff[cfg.stackCap] ?? c);   // 스택 스킬 — 레벨별 최대 스택
     const val = raw * c;
