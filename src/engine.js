@@ -39,6 +39,7 @@ const SKILL_CFG = {
   PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:1, rate:2, onv:3, cond:true, stackCap:1 },
   OFFENSIVE_GUARD:            { g:'A', i:0, s:0.01, corr:1 },      // 공격적인 방어
   FORTIFY:                    { g:'A', i:0, s:0.01, corr:1 },      // 불굴
+  PENDING_CHUJUNGYEOK:        { g:'A', i:0, s:0.01, corr:0.6 },    // 중순격 — 방패 타격 위력 20/35/50/70/90% (12.09 신규). 방패 위주 세팅 기준 발동률 0.6
   POWERHOUSE:                 { g:'F', i:0, s:0.01, corr:1 },      // 공격 활성 (물리 최종곱)
 
   // ---- D : 속성 가산 ----
