@@ -34,7 +34,9 @@ const SKILL_CFG = {
   ATTACK_UP_CRITICAL_DOWN:    { g:'B', i:0, s:1, corr:1,           // 전심전력
                                 also:[{ g:'CRIT', i:2, s:-0.01, corr:1 }] },
   MULTI_ATTACK_BOOST:         { g:'B', i:0, s:1, corr:1 },         // 그룹 사냥 강화【공격】
-  PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:0.5 },       // 힘 모으기【마비】 — 마비시킬 때마다 공격력 +100, 최대 1/2/3회 (eff[0] = 최대 누적). 마비 횟수 · 유지를 반으로 봄 (12.09 신규)
+  // 힘 모으기【마비】 (12.09 신규) — 마비시킬 때마다 공격력 +100/200/300, 레벨별 최대 1/2/3회 (eff = [1회당, 최대 횟수]).
+  // 발동률 칸 = 평균 마비 횟수 (보통 마비 무기 2회, 마비 풀세팅 3회 → 「발동」) — 추가 공격【폭파】와 같은 방식. 레벨별 최대 횟수(stackCap)를 넘지 않는다.
+  PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:1, rate:2, onv:3, cond:true, stackCap:1 },
   OFFENSIVE_GUARD:            { g:'A', i:0, s:0.01, corr:1 },      // 공격적인 방어
   FORTIFY:                    { g:'A', i:0, s:0.01, corr:1 },      // 불굴
   POWERHOUSE:                 { g:'F', i:0, s:0.01, corr:1 },      // 공격 활성 (물리 최종곱)
@@ -245,7 +247,8 @@ function calcDamage(p) {
     if (cfg.perCrit) raw = (L.eff[cfg.i] ?? 0) * Math.max(0, Math.round(wCrit * 1000) / 10);   // 무기 회심 1%당 N
     // 속성 특화 스킬은 무기 속성이 일치할 때만
     if (cfg.elem && cfg.elem !== p.weaponElem) return;
-    const c = corrOv[kind] ?? cfg.corr;
+    let c = corrOv[kind] ?? cfg.corr;
+    if (cfg.stackCap != null) c = Math.min(c, L.eff[cfg.stackCap] ?? c);   // 스택 스킬 — 레벨별 최대 스택
     const val = raw * c;
     if (MULT_GROUPS.has(cfg.g)) mul[cfg.g] *= (1 + val);   // 같은 군끼리 곱연산
     else acc[cfg.g] += val;
