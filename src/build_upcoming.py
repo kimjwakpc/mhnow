@@ -79,6 +79,17 @@ for k, pt in U.get('skillPatch', {}).items():
                 if s_[0] == k and s_[1] > mx: s_[1] = mx; cut += 1
     patched.append(f"{SK[k]['name']} 최대 Lv{old_mx}→{mx} (장비 {cut}곳 레벨 자름)")
 
+# 장비 스킬 레벨이 스킬 최대 레벨을 넘으면 자른다 — 공식이 최대 레벨을 줄였는데 나우칼 이벤트 무기 등이 옛 값일 때
+# (2026-12: 집중 최대 Lv5→3, 카니발 2026 대검 · 해머 · 활 집중 5 → 3)
+over_cut = []
+for x in W + A:
+    for g in x['g']:
+        for s_ in g['sk']:
+            mx_ = SK.get(s_[0], {}).get('max')
+            if mx_ and s_[1] > mx_:
+                over_cut.append(f"{x.get('final') or x.get('name')} {SK[s_[0]]['name']} {s_[1]}→{mx_}"); s_[1] = mx_
+over_cut = sorted(set(over_cut))
+
 new_w, new_a = [], []
 for m in U.get('monsters', []):
     mid, series = m['id'], m['series']
@@ -158,3 +169,4 @@ for m in U.get('monsters', []):
 print('추가 스킬:', added_sk or '없음')
 print('표류석 보정:', ', '.join(drift_added) or '없음')
 print('스킬 패치:', ', '.join(patched) or '없음')
+print('최대 레벨 초과로 자른 장비 스킬:', ', '.join(over_cut) or '없음')

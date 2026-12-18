@@ -1437,7 +1437,21 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 const snapshot = name => ({ name, t: Date.now(), w: clone(S.w), a: clone(S.a),
   style: clone(S.style), corr: { ...S.corr }, trig: { ...S.trig }, motion: S.motion });
+/* 예정 장비(PENDING_<몬스터>_<종류>)가 공식 등재로 없어졌으면 같은 몬스터 · 같은 종류의 공식 장비로 바꾼다
+   — 예정 상태에서 저장한 세팅 · 공유 링크가 깨지지 않게 (2026-12 타마미츠네 희소종 · 디노발드 아종 · 다이묘자자미) */
+function fixPendingId(id, list, byId) {
+  if (!id || byId[id] || !/^PENDING_/.test(id)) return id;
+  const m = id.match(/^PENDING_([a-z0-9]+)_(.+)$/); if (!m) return id;
+  const hit = list.find(x => x.mon === m[1] && x.cat === m[2] && !x.upcoming);
+  return hit ? hit.id : id;
+}
+function migrateBuild(b) {
+  if (b.w) b.w.id = fixPendingId(b.w.id, WEAPONS, W_BY_ID);
+  PARTS.forEach(p => { if (b.a?.[p]) b.a[p].id = fixPendingId(b.a[p].id, ARMOR, A_BY_ID); });
+  return b;
+}
 function restore(b) {
+  b = migrateBuild(clone(b));
   S.w = clone(b.w); S.a = clone(b.a); S.style = clone(b.style || S.style);
   S.corr = { ...b.corr }; S.trig = { ...(b.trig || {}) }; S.motion = b.motion || 0;
   PARTS.forEach(p => { if (!S.a[p]) S.a[p] = { id: null, gr: null, stones: [] }; });
@@ -1450,6 +1464,7 @@ function restore(b) {
 }
 function evalBuild(b) {
   const keep = clone({ w: S.w, a: S.a, style: S.style, corr: S.corr, trig: S.trig, motion: S.motion });
+  b = migrateBuild(clone(b));
   S.w = clone(b.w); S.a = clone(b.a); S.style = clone(b.style || {}); S.corr = { ...b.corr }; S.trig = { ...(b.trig || {}) }; S.motion = b.motion || 0;
   const ws = weaponStats();
   const out = ws ? { r: calc(ws, aggregate()), ws } : null;

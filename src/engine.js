@@ -34,9 +34,9 @@ const SKILL_CFG = {
   ATTACK_UP_CRITICAL_DOWN:    { g:'B', i:0, s:1, corr:1,           // 전심전력
                                 also:[{ g:'CRIT', i:2, s:-0.01, corr:1 }] },
   MULTI_ATTACK_BOOST:         { g:'B', i:0, s:1, corr:1 },         // 그룹 사냥 강화【공격】
-  // 힘 모으기【마비】 (12.09 신규) — 마비시킬 때마다 공격력 +100/200/300, 레벨별 최대 1/2/3회 (eff = [1회당, 최대 횟수]).
+  // 힘 모으기【마비】 (12.09 신규) — 마비시킬 때마다 공격력 +100/200/300, 레벨별 최대 1/2/3회 (eff = [1회당, 특수 게이지 %, 최대 횟수]).
   // 발동률 칸 = 평균 마비 횟수 (보통 마비 무기 2회, 마비 풀세팅 3회 → 「발동」) — 추가 공격【폭파】와 같은 방식. 레벨별 최대 횟수(stackCap)를 넘지 않는다.
-  PENDING_POWER_PARALYSIS:    { g:'B', i:0, s:1, corr:1, rate:2, onv:3, cond:true, stackCap:1 },
+  PARALYTIC_SURGE:            { g:'B', i:0, s:1, corr:1, rate:2, onv:3, cond:true, stackCap:2 },
   OFFENSIVE_GUARD:            { g:'A', i:0, s:0.01, corr:1 },      // 공격적인 방어
   FORTIFY:                    { g:'A', i:0, s:0.01, corr:1 },      // 불굴
   PENDING_CHUJUNGYEOK:        { g:'A', i:0, s:0.01, corr:0.6,      // 중순격 — 방패 타격 위력 20/35/50/70/90% (12.09 신규). 방패 위주 세팅 기준 발동률 0.6
@@ -96,7 +96,7 @@ const SKILL_CFG = {
   CRITICAL_RANGE_BOOST:       { g:'G', i:0, s:0.01, corr:1 },      // 적정 거리 위력 UP
   DISABLE_PERFECT_EVADE:      { g:'G', i:0, s:0.01, corr:1 },      // 과감
   BLOODBLIGHT_CLOAK:          { g:'G', i:0, s:0.01, corr:0.7 },    // 겁혈 망토
-  PENDING_GUARD_OFFENSE:      { g:'G', i:0, s:0.01, corr:1 },      // 견수공세 — 가드 후 10초 주는 대미지 5/10/15/20/30% (12.09 신규)
+  REVENGE_GUARD:              { g:'G', i:0, s:0.01, corr:1 },      // 견수공세 — 가드 후 10초 주는 대미지 5/10/15/20/30% (12.09 신규)
 
   // ---- 추가 매핑 (공식 스킬 설명 기준) ----
   // "공격력이 N 상승" → B(가산) / "공격력이 N% 상승" → A(곱연산) / "주는 대미지가 N% 증가" → G(최종곱)
