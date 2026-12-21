@@ -1942,7 +1942,18 @@ function shotCopy() {
 /* =========================================================
    부팅
    ========================================================= */
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
+// act = { label, fn } 를 주면 토스트에 버튼(예: 되돌리기)을 달고 조금 더 오래 띄운다
+let TOAST_T = 0;
+function toast(m, act) {
+  const t = $('#toast'); t.textContent = m; clearTimeout(TOAST_T);
+  t.classList.toggle('act', !!act);
+  if (act) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label;
+    b.onclick = () => { t.classList.remove('on', 'act'); clearTimeout(TOAST_T); act.fn(); };
+    t.append(' ', b);
+  }
+  t.classList.add('on'); TOAST_T = setTimeout(() => t.classList.remove('on', 'act'), act ? 5000 : 1800);
+}
 function go(tab) {
   sheet(false);
   document.body.dataset.tab = tab;
@@ -2027,12 +2038,17 @@ function boot() {
     const u = location.origin + location.pathname + '#b=' + enc();
     navigator.clipboard?.writeText(u).then(() => toast('링크를 복사했습니다'), () => prompt('복사하세요', u));
   };
-  $('#btn-reset').onclick = () => {
+  // 전체 초기화 — 무기 · 스타일 · 방어구 · 표류석 · 발동률을 한 번에 비운다 (5초 안에 되돌리기 가능)
+  const resetAll = () => {
+    const prev = snapshot(''), prevId = CUR_ID;
     S.w = { id: null, gr: null, lv: 5 }; S.style = { lv: 0, m10: null, m15: null, m20: null, atk: 0, ele: 0, crit: 0 };
     PARTS.forEach(p => S.a[p] = { id: null, gr: null, stones: [] });
     S.corr = {}; S.trig = {}; S.motion = 0; $('#motion').value = '';
-    CUR_ID = null; renderWeapon(); renderArmor(); render(); toast('초기화했습니다');
+    CUR_ID = null; renderWeapon(); renderArmor(); render();
+    toast('전체 초기화했습니다', { label: '되돌리기', fn: () => { restore(prev); CUR_ID = prevId; render(); toast('되돌렸습니다'); } });
   };
+  $('#btn-reset').onclick = resetAll;
+  $('#btn-reset-top').onclick = resetAll;
   if (location.hash.startsWith('#b=')) { try { restore(dec(location.hash.slice(3))); toast('공유 세팅을 불러왔습니다'); } catch (e) { } }
   const t = _selfTest(SKILLS);
   $('#verify').innerHTML = t.pass ? '<span class="chip g">계산 검증 통과</span>' : '<span class="chip r">검증 실패</span>';

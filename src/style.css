@@ -285,6 +285,8 @@ input[type=range]{width:100%;accent-color:var(--accent);background:transparent;h
   padding:11px 20px;border-radius:12px;font-weight:700;font-size:13.5px;z-index:200;opacity:0;transition:.22s;pointer-events:none;
   box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.toast button{padding:4px 10px;border:0;border-radius:8px;background:#11151b;color:#eceff4;font:inherit;font-size:12.5px;cursor:pointer}
 .empty{color:var(--dim);padding:40px 20px;text-align:center;line-height:1.7}
 
 /* ---------- 세팅 비교 (카드) ---------- */
