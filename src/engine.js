@@ -237,6 +237,9 @@ function calcDamage(p) {
   const crit0 = Number(p.critical) || 0;
   const wCrit = crit0 + stb.crit;            // 무기 회심률 (스타일 포함, 0.2 = 20%)
   const wAtk = (Number(p.attack) || 0) + stb.atk, wEle = (Number(p.element) || 0) + stb.ele;
+  // 상태 이상(독 · 마비 · 수면 · 폭파) 수치는 축적치라 대미지에 들어가지 않는다 — 공 1000 무기와 공 1000 · 마비 100 무기는 딜이 같다.
+  // 그래서 총 속성 = 0, 속성 수치에 기대는 스킬(C · D 군 · 회심격【속성】 · 폭풍룡의 취천)도 딜에 영향이 없다.
+  const ailEle = AILMENT_ELEMS.includes(p.weaponElem);
 
   function apply(kind, lv, cfg) {
     const def = S[kind];
@@ -245,7 +248,7 @@ function calcDamage(p) {
     if (!L) return;
     let raw = (L.eff[cfg.i] ?? 0) * cfg.s;
     if (cfg.hicharge) raw = (L.eff[1] ?? 0) * (110 + hpVal);
-    if (cfg.perAtk) { if (!(wEle > 0)) return; raw = (L.eff[cfg.i] ?? 0) * cfg.s * wAtk; }   // 무기 공격력 비례
+    if (cfg.perAtk) { if (!(wEle > 0) || ailEle) return; raw = (L.eff[cfg.i] ?? 0) * cfg.s * wAtk; }   // 무기 공격력 비례
     if (cfg.perCrit) raw = (L.eff[cfg.i] ?? 0) * Math.max(0, Math.round(wCrit * 1000) / 10);   // 무기 회심 1%당 N
     // 속성 특화 스킬은 무기 속성이 일치할 때만
     if (cfg.elem && cfg.elem !== p.weaponElem) return;
@@ -290,7 +293,7 @@ function calcDamage(p) {
   const critTotal = wCrit + acc.CRIT;
 
   const totalAtk = (atk + atk * acc.A + acc.B) * (1 + acc.F);
-  const totalEleBase = (c_extra) => (ele + ele * (acc.C + c_extra) + acc.D) * (1 + acc.E);
+  const totalEleBase = (c_extra) => ailEle ? 0 : (ele + ele * (acc.C + c_extra) + acc.D) * (1 + acc.E);
 
   const branch = (eleExtra, mult) => (totalAtk + totalEleBase(eleExtra)) * mult;
 
@@ -316,7 +319,7 @@ function calcDamage(p) {
   const motion = Number(p.motion) || 0;
 
   return {
-    acc, mul, contrib, blocked, critTotal, style: stb,
+    acc, mul, contrib, blocked, critTotal, style: stb, ailEle,
     base: { atk: atk0, ele: ele0, crit: crit0 },
     wpn: { atk, ele, crit: wCrit },                       // 스타일까지 더한 무기 기본 수치 — 이 값에 A·C 군 % 가 곱해진다
     totalAtk,

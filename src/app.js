@@ -1052,7 +1052,7 @@ function render() {
   paintDock(r);
   $('#res-kv').innerHTML = `
     <div class="kv"><span>총 공격력</span><b>${fmt(r.totalAtk, 1)}</b></div>
-    <div class="kv"><span>총 속성</span><b>${fmt(r.totalEle, 1)}</b></div>
+    <div class="kv"><span>총 속성${r.ailEle ? ' <span class="note">상태 이상 수치는 축적치 · 딜 미포함</span>' : ''}</span><b>${fmt(r.totalEle, 1)}</b></div>
     <div class="kv"><span>총 회심률</span><b style="color:${r.critTotal < 0 ? 'var(--bad)' : 'var(--good)'}">${(r.critTotal * 100).toFixed(1)}%</b></div>
     <div class="kv"><span>최종 곱연산</span><b>×${(1 + r.acc.G).toFixed(3)}</b></div>`;
   const w = r.weights;
@@ -1148,9 +1148,10 @@ function renderCalc(r, ws) {
     <tr><th>총 공격력</th><td>
       (${fmt(wb.atk)} + ${fmt(wb.atk)}×${n4(A)} + ${n4(B)}) × ${n4(mF)}
       = <b>${fmt(r.totalAtk, 2)}</b></td></tr>
-    <tr><th>총 속성</th><td>
-      (${fmt(wb.ele)} + ${fmt(wb.ele)}×${n4(C)} + ${n4(Dd)}) × ${n4(mE)}
-      = <b>${fmt(r.totalEle, 2)}</b></td></tr>
+    <tr><th>총 속성</th><td>${r.ailEle
+      ? `<b>0</b> <span class="note">— 상태 이상 수치(${fmt(wb.ele)})는 축적에만 쓰여 대미지에 들어가지 않습니다. 속성 강화 스킬(C · D 군)도 딜 영향 없음</span>`
+      : `(${fmt(wb.ele)} + ${fmt(wb.ele)}×${n4(C)} + ${n4(Dd)}) × ${n4(mE)}
+      = <b>${fmt(r.totalEle, 2)}</b>`}</td></tr>
     <tr><th>총 회심률</th><td>${(wb.crit * 100).toFixed(1)}%
       ${r.acc.CRIT >= 0 ? '+' : '−'} ${Math.abs(r.acc.CRIT * 100).toFixed(1)}%
       = <b style="color:${r.critTotal < 0 ? 'var(--bad)' : 'var(--good)'}">${(r.critTotal * 100).toFixed(1)}%</b></td></tr>
